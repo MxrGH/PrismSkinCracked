@@ -160,7 +160,9 @@ void AccountListPage::on_actionAddCustomSkin_triggered()
         tr("Password:"), QLineEdit::Password, QString(), &ok);
     if (!ok || password.isEmpty()) return;
 
-    auto account = MinecraftAccount::createCustomSkin(serverUrl.toString(QUrl::RemoveTrailingSlash), username, password);
+    auto serverBase = serverUrl.toString(QUrl::FullyEncoded);
+    while (serverBase.endsWith('/')) serverBase.chop(1);
+    auto account = MinecraftAccount::createCustomSkin(serverBase, username, password);
     m_accounts->addAccount(account);
     if (m_accounts->count() == 1) m_accounts->setDefaultAccount(account);
     account->login()->start();
