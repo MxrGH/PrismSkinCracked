@@ -23,6 +23,8 @@ struct AuthSession {
     QString uuid;
     // 'msa' or 'offline', depending on account type
     QString user_type;
+    // Custom Yggdrasil provider URL; empty for MSA/offline sessions.
+    QString auth_server;
     // the actual launch mode for this session
     LaunchMode launchMode;
 };
