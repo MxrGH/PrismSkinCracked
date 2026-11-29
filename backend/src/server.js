@@ -209,6 +209,7 @@ app.post("/authserver/refresh", (req, res) => {
   db.prepare("DELETE FROM tokens WHERE user_id=? AND kind IN ('access','refresh')").run(old.id);
   return res.json({
     accessToken: issueToken(old.id, "access", TOKEN_TTL),
+    refreshToken: issueToken(old.id, "refresh", REFRESH_TTL),
     clientToken: body.clientToken || crypto.randomUUID(),
     selectedProfile: profile(old), availableProfiles: [profile(old)]
   });
