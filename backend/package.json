@@ -4,7 +4,8 @@
   "private": true,
   "description": "Self-hosted Yggdrasil-compatible authentication and skin service",
   "main": "src/server.js",
-  "scripts": { "start": "node src/server.js", "dev": "node --watch src/server.js" },
+  "scripts": { "start": "node src/server.js", "dev": "node --watch src/server.js",
+    "test": "node test/smoke.js" },
   "engines": { "node": ">=20" },
   "dependencies": {
     "argon2": "^0.41.1",
