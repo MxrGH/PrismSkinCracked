@@ -106,7 +106,12 @@ struct AccountData {
 
     AccountType type = AccountType::MSA;
 
-    QString msaClientID;\n\n    // Custom Yggdrasil provider (never a Microsoft account credential).\n    QString customAuthServer;\n    QString customUsername; // runtime only; username is persisted in minecraftProfile\n    QString customPassword; // runtime only; never serialized
+    QString msaClientID;
+
+    // Custom Yggdrasil provider (never a Microsoft account credential).
+    QString customAuthServer;
+    QString customUsername; // runtime only; username is persisted in minecraftProfile
+    QString customPassword; // runtime only; never serialized
     Token msaToken;
     Token userToken;
     Token mojangservicesToken;
