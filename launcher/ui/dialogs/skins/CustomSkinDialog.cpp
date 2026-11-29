@@ -12,6 +12,8 @@
 #include <QLabel>
 #include <QMessageBox>
 #include <QNetworkReply>
+#include <QPixmap>
+#include <utility>
 #include <QNetworkRequest>
 #include <QPushButton>
 #include <QVBoxLayout>
