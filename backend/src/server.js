@@ -252,7 +252,7 @@ app.get("/sessionserver/session/minecraft/hasJoined", (req, res) => {
     .get(user.id, serverId, now() - 120);
   if (!joined) return res.status(204).end();
   db.prepare("DELETE FROM joins WHERE user_id=?").run(user.id);
-  return res.json(sessionProfile(user, req.query.unsigned !== "false"));
+  return res.json(sessionProfile(user, req.query.unsigned === "true"));
 });
 
 app.get("/sessionserver/session/minecraft/profile/:uuid", (req, res) => {
