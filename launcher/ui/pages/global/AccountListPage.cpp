@@ -252,7 +252,7 @@ void AccountListPage::updateButtonStates()
         QModelIndex selected = selection.first();
         MinecraftAccountPtr account = selected.data(AccountList::PointerRole).value<MinecraftAccountPtr>();
         accountIsReady = !account->isActive();
-        accountIsOnline = account->accountType() == AccountType::MSA;
+        accountIsOnline = account->accountType() != AccountType::Offline;
 
         accountCanMoveUp = selected.row() > 0;
         int indexOfLast = m_accounts->count() - 1;
@@ -260,7 +260,7 @@ void AccountListPage::updateButtonStates()
     }
     ui->actionRemove->setEnabled(accountIsReady);
     ui->actionSetDefault->setEnabled(accountIsReady);
-    ui->actionManageSkins->setEnabled(accountIsReady && accountIsOnline);
+    ui->actionManageSkins->setEnabled(accountIsReady && hasSelection &&\n        selection.first().data(AccountList::PointerRole).value<MinecraftAccountPtr>()->accountType() == AccountType::MSA);
     ui->actionRefresh->setEnabled(accountIsReady && accountIsOnline);
     ui->actionManageCustomSkin->setEnabled(hasSelection && accountIsReady &&
         selection.first().data(AccountList::PointerRole).value<MinecraftAccountPtr>()->accountType() == AccountType::CustomSkin);
