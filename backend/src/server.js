@@ -193,7 +193,7 @@ app.post("/authserver/authenticate", async (req, res) => {
   const accessToken = issueToken(user.id, "access", TOKEN_TTL);
   const refreshToken = issueToken(user.id, "refresh", REFRESH_TTL);
   return res.json({
-    accessToken, clientToken: typeof body.clientToken === "string" ? body.clientToken : crypto.randomUUID(),
+    accessToken, refreshToken, clientToken: typeof body.clientToken === "string" ? body.clientToken : crypto.randomUUID(),
     selectedProfile: profile(user), availableProfiles: [profile(user)],
     user: { id: user.id, properties: [] }
   });
@@ -201,7 +201,7 @@ app.post("/authserver/authenticate", async (req, res) => {
 
 app.post("/authserver/refresh", (req, res) => {
   const body = req.body || {};
-  const old = getToken(body.accessToken, "access");
+  const old = getToken(body.refreshToken || body.accessToken, body.refreshToken ? "refresh" : "access");
   if (!old) return fail(res, 403, "ForbiddenOperationException", "Invalid or expired access token");
   if (body.clientToken && typeof body.clientToken !== "string") {
     return fail(res, 400, "IllegalArgumentException", "Invalid clientToken");
