@@ -40,7 +40,6 @@ $right = [System.Drawing.Point[]]@(
 $top = [System.Drawing.Point[]]@(
     [System.Drawing.Point]::new(128, 35),
     [System.Drawing.Point]::new(60, 151),
-    [System.Drawing.Point]::new(128, 184),
     [System.Drawing.Point]::new(196, 151)
 )
 $graphics.FillPolygon($cyan, $left)
