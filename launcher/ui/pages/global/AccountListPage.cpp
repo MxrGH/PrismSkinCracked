@@ -36,11 +36,15 @@
 
 #include "AccountListPage.h"
 #include "ui/dialogs/skins/SkinManageDialog.h"
+#include "ui/dialogs/skins/CustomSkinDialog.h"
 #include "ui_AccountListPage.h"
 
 #include <QItemSelectionModel>
 #include <QMenu>
 #include <QPushButton>
+#include <QInputDialog>
+#include <QLineEdit>
+#include <QUrl>
 
 #include <QDebug>
 
@@ -137,6 +141,40 @@ void AccountListPage::on_actionAddMicrosoft_triggered()
     }
 }
 
+void AccountListPage::on_actionAddCustomSkin_triggered()
+{
+    bool ok = false;
+    const auto server = QInputDialog::getText(this, tr("Custom Skin Server"),
+        tr("Yggdrasil server URL (HTTPS):"), QLineEdit::Normal, "https://", &ok).trimmed();
+    if (!ok) return;
+    QUrl serverUrl(server);
+    if (!serverUrl.isValid() || serverUrl.scheme() != "https" || serverUrl.host().isEmpty()) {
+        QMessageBox::warning(this, tr("Invalid server"), tr("Enter a valid HTTPS authentication server URL."));
+        return;
+    }
+    const auto username = QInputDialog::getText(this, tr("Custom Account"),
+        tr("Username:"), QLineEdit::Normal, QString(), &ok).trimmed();
+    if (!ok || username.isEmpty()) return;
+    const auto password = QInputDialog::getText(this, tr("Custom Account"),
+        tr("Password:"), QLineEdit::Password, QString(), &ok);
+    if (!ok || password.isEmpty()) return;
+
+    auto account = MinecraftAccount::createCustomSkin(serverUrl.toString(QUrl::RemoveTrailingSlash), username, password);
+    m_accounts->addAccount(account);
+    if (m_accounts->count() == 1) m_accounts->setDefaultAccount(account);
+    account->login()->start();
+}
+
+void AccountListPage::on_actionManageCustomSkin_triggered()
+{
+    const auto selection = ui->listView->selectionModel()->selectedIndexes();
+    if (selection.isEmpty()) return;
+    const auto account = selection.first().data(AccountList::PointerRole).value<MinecraftAccountPtr>();
+    if (!account || account->accountType() != AccountType::CustomSkin) return;
+    CustomSkinDialog dialog(account, this);
+    dialog.exec();
+}
+
 void AccountListPage::on_actionAddOffline_triggered()
 {
     if (!m_accounts->anyAccountIsValid()) {
@@ -224,6 +262,8 @@ void AccountListPage::updateButtonStates()
     ui->actionSetDefault->setEnabled(accountIsReady);
     ui->actionManageSkins->setEnabled(accountIsReady && accountIsOnline);
     ui->actionRefresh->setEnabled(accountIsReady && accountIsOnline);
+    ui->actionManageCustomSkin->setEnabled(hasSelection && accountIsReady &&
+        selection.first().data(AccountList::PointerRole).value<MinecraftAccountPtr>()->accountType() == AccountType::CustomSkin);
 
     if (m_accounts->defaultAccount().get() == nullptr) {
         ui->actionNoDefault->setEnabled(false);
