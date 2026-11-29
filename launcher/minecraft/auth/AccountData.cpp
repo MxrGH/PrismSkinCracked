@@ -291,6 +291,14 @@ bool AccountData::resumeStateFromV3(QJsonObject data)
         type = AccountType::MSA;
     } else if (typeS == "Offline") {
         type = AccountType::Offline;
+    } else if (typeS == "CustomSkin") {
+        type = AccountType::CustomSkin;
+        const auto server = data.value("custom-auth-server");
+        if (!server.isString() || !server.toString().startsWith("https://")) {
+            qWarning() << "CustomSkin account has an invalid authentication server";
+            return false;
+        }
+        customAuthServer = server.toString();
     } else {
         qWarning() << "Failed to parse account data: type is not recognized.";
         return false;
@@ -335,6 +343,9 @@ QJsonObject AccountData::saveState() const
         tokenToJSONV3(output, mojangservicesToken, "xrp-mc");
     } else if (type == AccountType::Offline) {
         output["type"] = "Offline";
+    } else if (type == AccountType::CustomSkin) {
+        output["type"] = "CustomSkin";
+        output["custom-auth-server"] = customAuthServer;
     }
 
     tokenToJSONV3(output, yggdrasilToken, "ygg");
