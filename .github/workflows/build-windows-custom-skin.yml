@@ -50,6 +50,10 @@ jobs:
           vcvars-arch: amd64
           qt-version: 6.10.2
 
+      - name: Generate PrismSkinCracked app icon
+        shell: pwsh
+        run: ./program_info/generate_windows_icon.ps1
+
       - name: Configure
         run: cmake --preset windows_msvc
 
