@@ -132,7 +132,7 @@ class MinecraftAccount : public QObject, public Usable {
                 return "offline";
             } break;
             case AccountType::CustomSkin: {
-                return "custom";
+                return "mojang";
             } break;
             default: {
                 return "unknown";
