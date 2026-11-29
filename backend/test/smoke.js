@@ -79,6 +79,8 @@ async function waitFor(url, child) {
     assert.equal(join.status, 204);
     const hasJoined = await fetch(origin + "/sessionserver/session/minecraft/hasJoined?username=SmokePlayer&serverId=smoke-server-id");
     assert.equal(hasJoined.status, 200);
+    const joinedProfile = await hasJoined.json();
+    assert.ok(joinedProfile.properties.some(p => p.name === "textures" && p.signature));
 
     const refreshed = await fetch(origin + "/authserver/refresh", {
       method: "POST", headers: { "content-type": "application/json" },
