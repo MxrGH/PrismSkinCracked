@@ -88,7 +88,7 @@ struct MinecraftProfile {
     Validity validity = Validity::None;
 };
 
-enum class AccountType { MSA, Offline };
+enum class AccountType { MSA, Offline, CustomSkin };
 
 enum class AccountState { Unchecked, Offline, Working, Online, Disabled, Errored, Expired, Gone };
 
@@ -106,7 +106,7 @@ struct AccountData {
 
     AccountType type = AccountType::MSA;
 
-    QString msaClientID;
+    QString msaClientID;\n\n    // Custom Yggdrasil provider (never a Microsoft account credential).\n    QString customAuthServer;\n    QString customUsername; // runtime only; username is persisted in minecraftProfile\n    QString customPassword; // runtime only; never serialized
     Token msaToken;
     Token userToken;
     Token mojangservicesToken;
