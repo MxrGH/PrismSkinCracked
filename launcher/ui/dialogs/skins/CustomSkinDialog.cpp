@@ -36,6 +36,7 @@ CustomSkinDialog::CustomSkinDialog(MinecraftAccountPtr account, QWidget* parent)
     m_model = new QComboBox(this);
     m_model->addItem(tr("Classic (Steve)"), "classic");
     m_model->addItem(tr("Slim (Alex)"), "slim");
+    m_model->setCurrentIndex(qMax(0, m_model->findData(m_account->accountData()->customSkinModel)));
     form->addRow(tr("Model"), m_model);
     root->addLayout(form);
     auto* buttons = new QHBoxLayout;
@@ -123,5 +124,7 @@ void CustomSkinDialog::uploadFinished()
         m_status->setText(json.value("errorMessage").toString(tr("The server rejected the skin.")));
         return;
     }
+    m_account->accountData()->customSkinModel = json.value("model").toString("classic");
+    emit m_account->changed();
     m_status->setText(tr("Skin uploaded successfully. Restart Minecraft to refresh the skin."));
 }
