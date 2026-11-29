@@ -131,6 +131,9 @@ class MinecraftAccount : public QObject, public Usable {
             case AccountType::Offline: {
                 return "offline";
             } break;
+            case AccountType::CustomSkin: {
+                return "custom";
+            } break;
             default: {
                 return "unknown";
             }
