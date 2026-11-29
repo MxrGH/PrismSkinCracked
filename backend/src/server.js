@@ -5,6 +5,7 @@
 
 const express = require("express");
 const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
 const multer = require("multer");
 const argon2 = require("argon2");
 const Database = require("better-sqlite3");
@@ -76,6 +77,8 @@ db.exec(`
 `);
 
 const app = express();
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false });
+const uploadLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 12, standardHeaders: "draft-7", legacyHeaders: false });
 app.disable("x-powered-by");
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(express.json({ limit: "32kb" }));
@@ -161,7 +164,7 @@ app.get("/", (_req, res) => res.json({
 }));
 
 // Account registration is intentionally separate from Mojang/Microsoft login.
-app.post("/api/register", async (req, res) => {
+app.post("/api/register", authLimiter, async (req, res) => {
   const { username, password } = req.body || {};
   if (!validName(username) || typeof password !== "string" || password.length < 10 || password.length > 128) {
     return fail(res, 400, "IllegalArgumentException", "Username must be 3-16 ASCII letters/numbers/underscores; password must be 10-128 characters");
@@ -179,7 +182,7 @@ app.post("/api/register", async (req, res) => {
   }
 });
 
-app.post("/authserver/authenticate", async (req, res) => {
+app.post("/authserver/authenticate", authLimiter, async (req, res) => {
   const body = req.body || {};
   const username = body.username;
   const password = body.password;
@@ -199,7 +202,7 @@ app.post("/authserver/authenticate", async (req, res) => {
   });
 });
 
-app.post("/authserver/refresh", (req, res) => {
+app.post("/authserver/refresh", authLimiter, (req, res) => {
   const body = req.body || {};
   const old = getToken(body.refreshToken || body.accessToken, body.refreshToken ? "refresh" : "access");
   if (!old) return fail(res, 403, "ForbiddenOperationException", "Invalid or expired access token");
@@ -260,7 +263,7 @@ app.get("/sessionserver/session/minecraft/profile/:uuid", (req, res) => {
   return res.json(sessionProfile(user, req.query.unsigned === "true"));
 });
 
-app.post("/api/user/skin", requireAccess, upload.single("file"), async (req, res) => {
+app.post("/api/user/skin", uploadLimiter, requireAccess, upload.single("file"), async (req, res) => {
   if (!req.file) return fail(res, 400, "InvalidSkin", "Attach a PNG in multipart field 'file'");
   const model = req.body.model;
   if (model !== "classic" && model !== "slim") return fail(res, 400, "InvalidSkin", "model must be classic or slim");
