@@ -74,6 +74,19 @@ MinecraftAccountPtr MinecraftAccount::createBlankMSA()
     return account;
 }
 
+MinecraftAccountPtr MinecraftAccount::createCustomSkin(const QString& server, const QString& username, const QString& password)
+{
+    auto account = makeShared<MinecraftAccount>();
+    account->data.type = AccountType::CustomSkin;
+    account->data.customAuthServer = server;
+    account->data.customUsername = username;
+    account->data.customPassword = password;
+    account->data.yggdrasilToken.extra["clientToken"] = QUuid::createUuid().toString(QUuid::Id128);
+    account->data.minecraftProfile.name = username;
+    account->data.minecraftProfile.validity = Validity::None;
+    return account;
+}
+
 MinecraftAccountPtr MinecraftAccount::createOffline(const QString& username)
 {
     auto account = makeShared<MinecraftAccount>();
@@ -251,6 +264,7 @@ void MinecraftAccount::fillSession(AuthSessionPtr session)
         session->uuid = uuidFromUsername(session->player_name).toString(QUuid::Id128);
     // 'legacy' or 'mojang', depending on account type
     session->user_type = typeString();
+    session->auth_server = data.type == AccountType::CustomSkin ? data.customAuthServer : QString();
     if (!session->access_token.isEmpty()) {
         session->session = "token:" + data.accessToken() + ":" + data.profileId();
     } else {
