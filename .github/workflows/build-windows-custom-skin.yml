@@ -1,0 +1,73 @@
+name: Build PrismSkinCracked (Windows)
+
+on:
+  push:
+    branches: [feature/custom-skin-auth]
+    paths:
+      - "launcher/**"
+      - "libraries/**"
+      - "program_info/**"
+      - "buildconfig/**"
+      - "cmake/**"
+      - "CMakeLists.txt"
+      - "CMakePresets.json"
+      - "vcpkg.json"
+      - ".github/workflows/build-windows-custom-skin.yml"
+      - ".github/actions/**"
+  workflow_dispatch:
+    inputs:
+      build-type:
+        description: Build configuration
+        type: choice
+        options: [Release, Debug]
+        default: Release
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  windows-msvc:
+    name: Windows x64 (MSVC / Qt 6)
+    runs-on: windows-2022
+    env:
+      ARTIFACT_NAME: Windows-MSVC-Qt6
+      BUILD_PLATFORM: custom-skin
+      BUILD_TYPE: ${{ inputs.build-type || 'Release' }}
+      CMAKE_PRESET: windows_msvc
+    steps:
+      - name: Checkout source and submodules
+        uses: actions/checkout@v6
+        with:
+          submodules: true
+
+      - name: Setup build dependencies
+        id: setup-dependencies
+        uses: ./.github/actions/setup-dependencies
+        with:
+          build-type: ${{ env.BUILD_TYPE }}
+          artifact-name: Windows-MSVC
+          vcvars-arch: amd64
+          qt-version: 6.10.2
+
+      - name: Configure
+        run: cmake --preset windows_msvc
+
+      - name: Compile launcher
+        run: cmake --build --preset windows_msvc --config ${{ env.BUILD_TYPE }} --parallel 4
+
+      - name: Run tests
+        run: ctest --preset windows_msvc --build-config ${{ env.BUILD_TYPE }} --output-on-failure
+
+      - name: Package Windows launcher
+        uses: ./.github/actions/package/windows
+        env:
+          CI_HAS_ACCESS_TO_AZURE: ""
+        with:
+          version: ${{ github.sha }}
+          build-type: ${{ env.BUILD_TYPE }}
+          artifact-name: Windows-MSVC
+          msystem: ""
+          azure-client-id: ""
+          azure-tenant-id: ""
+          azure-subscription-id: ""
