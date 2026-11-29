@@ -110,6 +110,7 @@ struct AccountData {
 
     // Custom Yggdrasil provider (never a Microsoft account credential).
     QString customAuthServer;
+    QString customSkinModel = "classic";
     QString customUsername; // runtime only; username is persisted in minecraftProfile
     QString customPassword; // runtime only; never serialized
     Token msaToken;
