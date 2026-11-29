@@ -160,6 +160,7 @@ app.get("/", (_req, res) => res.json({
     links: { homepage: ORIGIN }
   },
   skinDomains: [new URL(ORIGIN).hostname],
+  publicKey: keys.publicKey,
   signaturePublickey: keys.publicKey
 }));
 
