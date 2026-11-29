@@ -97,9 +97,10 @@ void LauncherPartLaunch::executeTask()
     m_launchScript = instance->createLaunchScript(m_session, m_targetToJoin);
     QStringList args = instance->javaArguments();
     if (m_session && m_session->user_type == "custom") {
-        const auto agentPath = QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
-                                   .filePath("authlib-injector.jar");
-        if (m_session->auth_server.isEmpty() || !QFileInfo::exists(agentPath)) {
+        auto dataDirectory = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+        if (dataDirectory.isEmpty()) dataDirectory = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        const auto agentPath = QDir(dataDirectory).filePath("authlib-injector.jar");
+        if (m_session->auth_server.isEmpty() || !QFileInfo(agentPath).isFile()) {
             const auto reason = tr("Custom account launch requires authlib-injector.jar in %1 and a configured HTTPS authentication server.")
                                     .arg(QFileInfo(agentPath).absolutePath());
             emit logLine(reason, MessageLevel::Fatal);
