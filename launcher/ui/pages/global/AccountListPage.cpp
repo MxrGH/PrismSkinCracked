@@ -58,7 +58,8 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
 {
     ui->setupUi(this);
     ui->listView->setEmptyString(
-        tr("Welcome!\n"
+        tr("Welcome!
+"
            "This build uses offline accounts. Use \"Add Offline\" to create one."));
     ui->listView->setEmptyMode(VersionListView::String);
     ui->listView->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -260,7 +261,8 @@ void AccountListPage::updateButtonStates()
     }
     ui->actionRemove->setEnabled(accountIsReady);
     ui->actionSetDefault->setEnabled(accountIsReady);
-    ui->actionManageSkins->setEnabled(accountIsReady && hasSelection &&\n        selection.first().data(AccountList::PointerRole).value<MinecraftAccountPtr>()->accountType() == AccountType::MSA);
+    ui->actionManageSkins->setEnabled(accountIsReady && hasSelection &&
+        selection.first().data(AccountList::PointerRole).value<MinecraftAccountPtr>()->accountType() == AccountType::MSA);
     ui->actionRefresh->setEnabled(accountIsReady && accountIsOnline);
     ui->actionManageCustomSkin->setEnabled(hasSelection && accountIsReady &&
         selection.first().data(AccountList::PointerRole).value<MinecraftAccountPtr>()->accountType() == AccountType::CustomSkin);
