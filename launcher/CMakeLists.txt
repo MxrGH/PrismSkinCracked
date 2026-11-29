@@ -1104,6 +1104,8 @@ SET(LAUNCHER_SOURCES
 
     ui/dialogs/skins/SkinManageDialog.cpp
     ui/dialogs/skins/SkinManageDialog.h
+    ui/dialogs/skins/CustomSkinDialog.cpp
+    ui/dialogs/skins/CustomSkinDialog.h
 
     ui/dialogs/skins/draw/SkinOpenGLWindow.h
     ui/dialogs/skins/draw/SkinOpenGLWindow.cpp
