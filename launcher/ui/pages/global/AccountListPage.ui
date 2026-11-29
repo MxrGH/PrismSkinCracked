@@ -54,6 +54,7 @@
    </attribute>
    <addaction name="actionAddMicrosoft"/>
    <addaction name="actionAddOffline"/>
+   <addaction name="actionAddCustomSkin"/>
    <addaction name="actionRefresh"/>
    <addaction name="actionRemove"/>
    <addaction name="actionSetDefault"/>
@@ -62,6 +63,7 @@
    <addaction name="actionMoveDown"/>
    <addaction name="separator"/>
    <addaction name="actionManageSkins"/>
+   <addaction name="actionManageCustomSkin"/>
   </widget>
   <action name="actionSetDefault">
    <property name="text">
@@ -82,6 +84,16 @@
    </property>
    <property name="toolTip">
     <string>Manage Skins</string>
+   </property>
+  </action>
+  <action name="actionAddCustomSkin">
+   <property name="text">
+    <string>Add Custom Skin Account…</string>
+   </property>
+  </action>
+  <action name="actionManageCustomSkin">
+   <property name="text">
+    <string>Manage Custom Skin…</string>
    </property>
   </action>
   <action name="actionAddMicrosoft">
