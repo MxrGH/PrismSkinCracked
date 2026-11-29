@@ -299,6 +299,9 @@ bool AccountData::resumeStateFromV3(QJsonObject data)
             return false;
         }
         customAuthServer = server.toString();
+        const auto model = data.value("custom-skin-model").toString("classic");
+        if (model != "classic" && model != "slim") return false;
+        customSkinModel = model;
     } else {
         qWarning() << "Failed to parse account data: type is not recognized.";
         return false;
@@ -346,6 +349,7 @@ QJsonObject AccountData::saveState() const
     } else if (type == AccountType::CustomSkin) {
         output["type"] = "CustomSkin";
         output["custom-auth-server"] = customAuthServer;
+        output["custom-skin-model"] = customSkinModel;
     }
 
     tokenToJSONV3(output, yggdrasilToken, "ygg");
