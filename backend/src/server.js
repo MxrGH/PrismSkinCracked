@@ -154,10 +154,10 @@ app.get("/", (_req, res) => res.json({
     serverName: "PrismSkinCracked Skin Server",
     implementationName: "PrismSkinCracked-Yggdrasil",
     implementationVersion: "1.0.0",
-    links: { homepage: ORIGIN },
-    skinDomains: [new URL(ORIGIN).hostname],
-    signaturePublickey: keys.publicKey
-  }
+    links: { homepage: ORIGIN }
+  },
+  skinDomains: [new URL(ORIGIN).hostname],
+  signaturePublickey: keys.publicKey
 }));
 
 // Account registration is intentionally separate from Mojang/Microsoft login.
@@ -227,13 +227,14 @@ app.post("/authserver/invalidate", (req, res) => {
 });
 
 // Minecraft server sends this after the client joins. hasJoined checks this one-time record.
-app.post("/sessionserver/session/minecraft/join", requireAccess, (req, res) => {
-  const { selectedProfile, serverId } = req.body || {};
-  if (!selectedProfile || selectedProfile.id !== req.user.id || typeof serverId !== "string" || serverId.length > 128) {
+app.post("/sessionserver/session/minecraft/join", (req, res) => {
+  const { selectedProfile, serverId, accessToken } = req.body || {};
+  const user = getToken(accessToken, "access");
+  if (!user || !selectedProfile || selectedProfile.id !== user.id || typeof serverId !== "string" || serverId.length > 128) {
     return fail(res, 403, "ForbiddenOperationException", "Invalid profile or serverId");
   }
   db.prepare("INSERT INTO joins(user_id,server_id,joined_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET server_id=excluded.server_id, joined_at=excluded.joined_at")
-    .run(req.user.id, serverId, now());
+    .run(user.id, serverId, now());
   return res.status(204).end();
 });
 
