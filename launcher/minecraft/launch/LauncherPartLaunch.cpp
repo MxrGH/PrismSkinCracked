@@ -37,6 +37,8 @@
 
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QFileInfo>
+#include <QDir>
 
 #include "Application.h"
 #include "Commandline.h"
@@ -94,6 +96,18 @@ void LauncherPartLaunch::executeTask()
 
     m_launchScript = instance->createLaunchScript(m_session, m_targetToJoin);
     QStringList args = instance->javaArguments();
+    if (m_session && m_session->user_type == "custom") {
+        const auto agentPath = QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
+                                   .filePath("authlib-injector.jar");
+        if (m_session->auth_server.isEmpty() || !QFileInfo::exists(agentPath)) {
+            const auto reason = tr("Custom account launch requires authlib-injector.jar in %1 and a configured HTTPS authentication server.")
+                                    .arg(QFileInfo(agentPath).absolutePath());
+            emit logLine(reason, MessageLevel::Fatal);
+            emitFailed(reason);
+            return;
+        }
+        args.prepend(QString("-javaagent:%1=%2").arg(QDir::toNativeSeparators(agentPath), m_session->auth_server));
+    }
     QString allArgs = args.join(" ");
     emit logLine("Java arguments:\n  " + m_parent->censorPrivateInfo(allArgs) + "\n", MessageLevel::Launcher);
 
