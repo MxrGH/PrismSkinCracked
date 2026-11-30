@@ -286,6 +286,21 @@ app.post("/api/user/skin", uploadLimiter, requireAccess, upload.single("file"), 
   }
 });
 
+// Public, read-only skin lookup for PrismSkinCracked-compatible game clients.
+// This endpoint intentionally exposes only the selected skin, never account credentials or tokens.
+app.get("/api/skins/:username", (req, res) => {
+  const username = String(req.params.username || "");
+  if (!validName(username)) return fail(res, 400, "InvalidUsername", "Username must be 3-16 ASCII letters/numbers/underscores");
+  const user = db.prepare("SELECT username, skin_model, skin_file FROM users WHERE username=? COLLATE NOCASE").get(username);
+  if (!user) return fail(res, 404, "NotFound", "No PrismSkinCracked profile exists for this username");
+  res.set("Cache-Control", "public, max-age=30");
+  return res.json({
+    name: user.username,
+    model: user.skin_model,
+    skinUrl: user.skin_file ? ORIGIN + "/skins/" + encodeURIComponent(user.skin_file) : null
+  });
+});
+
 app.get("/api/user/profile", requireAccess, (req, res) => {
   res.json({ ...profile(req.user), model: req.user.skin_model, skinUrl: req.user.skin_file ? ORIGIN + "/skins/" + req.user.skin_file : null });
 });
