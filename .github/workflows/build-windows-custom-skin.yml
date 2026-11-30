@@ -69,8 +69,8 @@ jobs:
         if: github.ref == 'refs/heads/feature/custom-skin-auth'
         uses: softprops/action-gh-release@v2
         with:
-          name: PrismSkinCracked 0.1.0-beta.1
-          tag_name: v0.1.0-beta.1
+          name: PrismSkinCracked 0.1.0-beta.2
+          tag_name: v0.1.0-beta.2
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
           files: PrismSkinCracked-Setup.exe
