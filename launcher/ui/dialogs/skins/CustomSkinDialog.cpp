@@ -80,12 +80,12 @@ void CustomSkinDialog::uploadSkin()
         file->deleteLater();
         return;
     }
-    const auto* data = m_account->accountData();
-    QUrl base(data->customAuthServer);
+    const auto* accountData = m_account->accountData();
+    QUrl base(accountData->customAuthServer);
     base.setPath(base.path().isEmpty() ? "/" : base.path() + (base.path().endsWith('/') ? "" : "/"));
     const auto endpoint = base.resolved(QUrl("api/user/skin"));
     QNetworkRequest request(endpoint);
-    request.setRawHeader("Authorization", QByteArray("Bearer ") + data->accessToken().toUtf8());
+    request.setRawHeader("Authorization", QByteArray("Bearer ") + accountData->accessToken().toUtf8());
     auto* multipart = new QHttpMultiPart(QHttpMultiPart::FormDataType);
     QHttpPart skinPart;
     skinPart.setHeader(QNetworkRequest::ContentDispositionHeader,
