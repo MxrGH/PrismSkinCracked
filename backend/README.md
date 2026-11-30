@@ -39,7 +39,8 @@ curl -X POST https://skins.example.com/api/register \
 - `GET /sessionserver/session/minecraft/hasJoined`: verify a recent join.
 - `GET /sessionserver/session/minecraft/profile/:uuid?unsigned=false`: signed texture property.
 - `POST /api/user/skin`: authenticated multipart upload, field `file`, field `model` = `classic` or `slim`.
-- `GET /api/user/profile`: current profile and skin URL.
+- `GET /api/user/profile`: authenticated current profile and skin URL.
+- `GET /api/skins/:username`: public, read-only skin lookup for compatible PrismSkinCracked clients; returns only the username, model and skin URL.
 
 The accepted skin dimensions are 64x64 and legacy 64x32 PNG. Uploads are size-limited and re-encoded by Sharp before being served.
 
