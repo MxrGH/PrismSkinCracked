@@ -288,6 +288,11 @@ app.post("/api/user/skin", uploadLimiter, requireAccess, upload.single("file"), 
 
 // CustomSkinLoader CustomSkinAPI compatibility.
 // Clients with CustomSkinLoader can fetch these skins without any server-side Minecraft plugin.
+app.get("/csl/ExtraList.json", (_req, res) => {
+  res.set("Content-Disposition", 'attachment; filename="PrismSkinCracked.json"');
+  return res.json({ name: "PrismSkinCracked", type: "CustomSkinAPI", root: ORIGIN + "/csl/" });
+});
+
 app.get("/csl/:username.json", (req, res) => {
   const username = String(req.params.username || "");
   if (!validName(username)) return fail(res, 400, "InvalidUsername", "Username must be 3-16 ASCII letters/numbers/underscores");
@@ -309,11 +314,6 @@ app.get("/csl/textures/:resource", (req, res) => {
   return res.sendFile(path.join(SKIN_DIR, resource), err => {
     if (err && !res.headersSent) res.status(err.statusCode || 404).end();
   });
-});
-
-app.get("/csl/ExtraList.json", (_req, res) => {
-  res.set("Content-Disposition", 'attachment; filename="PrismSkinCracked.json"');
-  return res.json({ name: "PrismSkinCracked", type: "CustomSkinAPI", root: ORIGIN + "/csl/" });
 });
 
 // Public, read-only skin lookup for PrismSkinCracked-compatible game clients.
