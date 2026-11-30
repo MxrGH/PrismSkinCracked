@@ -3,17 +3,7 @@ name: Build PrismSkinCracked (Windows)
 on:
   push:
     branches: [feature/custom-skin-auth]
-    paths:
-      - "launcher/**"
-      - "libraries/**"
-      - "program_info/**"
-      - "buildconfig/**"
-      - "cmake/**"
-      - "CMakeLists.txt"
-      - "CMakePresets.json"
-      - "vcpkg.json"
-      - ".github/workflows/build-windows-custom-skin.yml"
-      - ".github/actions/**"
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       build-type:
@@ -23,7 +13,7 @@ on:
         default: Release
 
 permissions:
-  contents: read
+  contents: write
   packages: write
 
 jobs:
@@ -75,4 +65,10 @@ jobs:
           azure-client-id: ""
           azure-tenant-id: ""
           azure-subscription-id: ""
-# Trigger a fresh Windows build for the beta release.
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: PrismSkinCracked ${{ github.ref_name }}
+          generate_release_notes: true
+          files: PrismLauncher-Setup.exe
