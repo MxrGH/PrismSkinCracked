@@ -73,6 +73,23 @@ Replace `YOUR-SKIN-DOMAIN` with the backend's actual public HTTPS host. CustomSk
 
 The API currently returns the selected skin model (classic/default or slim) and serves the uploaded PNG as a separate texture resource. This integration does not make custom PrismSkinCracked account authentication interchangeable with Microsoft/Mojang authentication.
 
+## TLauncher setup
+
+TLauncher can use the PrismSkinCracked skin service through the client-side CustomSkinLoader mod. This is separate from TLauncher's own account-based skin/cape system: the built-in TLauncher skin switch does not let a third-party skin server replace its provider.
+
+1. In TLauncher, install/select a Forge or Fabric profile for a Minecraft version supported by the CustomSkinLoader release you choose. TLauncher documents installing mods by selecting the matching loader version, launching it once, and placing the mod JAR in the active game's `mods` folder.
+2. Download the official CustomSkinLoader build that matches that exact Minecraft version and loader. Do not use a Forge JAR in a Fabric profile or vice versa.
+3. In TLauncher, click **Open folder** (the folder icon) for the game directory you are actually launching. Open or create its `mods` folder and put the CustomSkinLoader JAR there.
+4. Launch that modded profile once, then close Minecraft.
+5. Download `https://YOUR-SKIN-DOMAIN/csl/ExtraList.json` and put the JSON file in `CustomSkinLoader/ExtraList/` inside that same game directory. The file can be named `PrismSkinCracked.json`.
+6. Launch the same profile again. Players who should see PrismSkinCracked skins must also install CustomSkinLoader and add the same ExtraList file.
+
+**Username requirement:** the in-game player name must match the PrismSkinCracked account username that owns the uploaded skin. The current skin lookup is username-based; it does not automatically map a TLauncher/Microsoft account to a different PrismSkinCracked account.
+
+**No server plugin:** this setup is client-side. The Minecraft server does not need a PrismSkinCracked plugin. Every viewer needs the compatible client mod to retrieve these skins.
+
+**Built-in TLauncher skins:** TLauncher's own skin system uses TLauncher accounts and its own skin service. PrismSkinCracked does not replace or modify that proprietary provider. If TLauncher's own skin hook conflicts with CustomSkinLoader in a particular profile, use the CustomSkinLoader profile without enabling TLauncher's custom-version skin hook. This combination has not yet been live-tested against every TLauncher build.
+
 ## Important compatibility notes
 
 This is a minimal private Yggdrasil service, not a public Mojang API replacement. Configure the Minecraft server and client with the same authlib-injector metadata URL. The server must use the matching authentication provider for `hasJoined` verification. The service uses RSA-SHA1 signatures for compatibility with the Yggdrasil texture-property signature convention; keep the private key protected and serve all traffic over HTTPS.
