@@ -63,6 +63,20 @@ async function waitFor(url, child) {
     });
     assert.equal(upload.status, 200);
 
+    const cslProfileResponse = await fetch(origin + "/csl/SmokePlayer.json");
+    assert.equal(cslProfileResponse.status, 200);
+    const cslProfile = await cslProfileResponse.json();
+    assert.equal(cslProfile.username, "SmokePlayer");
+    assert.ok(cslProfile.textures.slim);
+    const cslTextureResponse = await fetch(origin + "/csl/textures/" + encodeURIComponent(cslProfile.textures.slim));
+    assert.equal(cslTextureResponse.status, 200);
+    assert.equal(cslTextureResponse.headers.get("content-type").split(";")[0], "image/png");
+    const extraListResponse = await fetch(origin + "/csl/ExtraList.json");
+    assert.equal(extraListResponse.status, 200);
+    const extraList = await extraListResponse.json();
+    assert.equal(extraList.type, "CustomSkinAPI");
+    assert.equal(extraList.root, origin + "/csl/");
+
     const profileResponse = await fetch(origin + "/sessionserver/session/minecraft/profile/" + registered.id + "?unsigned=false");
     assert.equal(profileResponse.status, 200);
     const profile = await profileResponse.json();
