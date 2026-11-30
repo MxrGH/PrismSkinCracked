@@ -75,3 +75,4 @@ jobs:
           azure-client-id: ""
           azure-tenant-id: ""
           azure-subscription-id: ""
+# Trigger a fresh Windows build for the beta release.
