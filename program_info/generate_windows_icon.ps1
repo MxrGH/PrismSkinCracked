@@ -65,7 +65,7 @@ $graphics.FillRectangle($hair, 193, 183, 7, 5)
 $pngStream = [System.IO.MemoryStream]::new()
 $bitmap.Save($pngStream, [System.Drawing.Imaging.ImageFormat]::Png)
 $pngBytes = $pngStream.ToArray()
-$iconPath = Join-Path $PSScriptRoot "prismlauncher.ico"
+$iconPath = Join-Path $PSScriptRoot "PrismSkinCracked.ico"
 $file = [System.IO.File]::Create($iconPath)
 $writer = [System.IO.BinaryWriter]::new($file)
 $writer.Write([UInt16]0)
